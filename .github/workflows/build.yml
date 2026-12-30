@@ -40,22 +40,25 @@ jobs:
       - name: Install JS dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
 
-      - name: Build debug APK (arm64-v8a + armeabi-v7a)
+      - name: Build release APK (arm64-v8a + armeabi-v7a)
         env:
           GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=2048m"
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug \
+          ./gradlew assembleRelease \
             -PreactNativeArchitectures=armeabi-v7a,arm64-v8a \
             --no-daemon --console=plain
-          ls -lh app/build/outputs/apk/debug/
+          ls -lh app/build/outputs/apk/release/
 
       - name: Collect APK
         run: |
+          set -euo pipefail
+          apk="$(ls android/app/build/outputs/apk/release/*universal*.apk | head -n1)"
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/*universal*.apk dist/iMusic-TV.apk
-          ls -lh dist/
+          cp "$apk" dist/iMusic-TV.apk
+          unzip -l dist/iMusic-TV.apk | grep -q 'assets/index.android.bundle'
+          ls -lh dist/iMusic-TV.apk
 
       - uses: actions/upload-artifact@v4
         with:
