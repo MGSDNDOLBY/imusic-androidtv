@@ -1,0 +1,63 @@
+name: build-imusic-androidtv
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-imusic-androidtv-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK components
+        run: |
+          set -euo pipefail
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" "ndk;26.1.10909125"
+
+      - name: Install JS dependencies
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      - name: Build debug APK (arm64-v8a + armeabi-v7a)
+        env:
+          GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=2048m"
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug \
+            -PreactNativeArchitectures=armeabi-v7a,arm64-v8a \
+            --no-daemon --console=plain
+          ls -lh app/build/outputs/apk/debug/
+
+      - name: Collect APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/*universal*.apk dist/iMusic-TV.apk
+          ls -lh dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iMusic-AndroidTV-apk
+          path: dist/iMusic-TV.apk
+          if-no-files-found: error
