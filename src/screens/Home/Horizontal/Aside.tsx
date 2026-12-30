@@ -10,8 +10,10 @@ import type { InitState } from '@/store/common/state'
 import { exitApp, setNavActiveId } from '@/core/common'
 import { BorderWidths } from '@/theme'
 import { useSettingValue } from '@/store/setting/hook'
+import { useI18n } from '@/lang'
+import Text from '@/components/common/Text'
 
-const NAV_WIDTH = 68
+const NAV_WIDTH = 150
 
 const styles = createStyle({
   container: {
@@ -44,11 +46,11 @@ const styles = createStyle({
   },
   menuItem: {
     flexDirection: 'row',
-    paddingTop: 15,
-    paddingBottom: 15,
-    // paddingLeft: 25,
-    // paddingRight: 25,
-    justifyContent: 'center',
+    paddingTop: 16,
+    paddingBottom: 16,
+    paddingLeft: 20,
+    paddingRight: 16,
+    justifyContent: 'flex-start',
     alignItems: 'center',
     // backgroundColor: 'rgba(0, 0, 0, 0.2)',
   },
@@ -60,6 +62,9 @@ const styles = createStyle({
   text: {
     paddingLeft: 15,
     // fontWeight: '500',
+  },
+  label: {
+    paddingLeft: 14,
   },
 })
 
@@ -83,7 +88,7 @@ const MenuItem = ({ id, icon, onPress }: {
   icon: string
   onPress: (id: IdType) => void
 }) => {
-  // const t = useI18n()
+  const t = useI18n()
   const activeId = useNavActiveId()
   const theme = useTheme()
 
@@ -92,13 +97,13 @@ const MenuItem = ({ id, icon, onPress }: {
         <View style={styles.iconContent}>
           <Icon name={icon} size={20} color={theme['c-primary-font-active']} />
         </View>
-        {/* <Text style={styles.text} size={14} color={theme['c-primary-font']}>{t(id)}</Text> */}
+        <Text style={styles.label} size={14} color={theme['c-primary-font']}>{t(id)}</Text>
       </View>
-    : <TouchableOpacity style={styles.menuItem} onPress={() => { onPress(id) }}>
+    : <TouchableOpacity style={styles.menuItem} focusable={true} onPress={() => { onPress(id) }}>
         <View style={styles.iconContent}>
           <Icon name={icon} size={20} color={theme['c-font-label']} />
         </View>
-        {/* <Text style={styles.text} size={14}>{t(id)}</Text> */}
+        <Text style={styles.label} size={14} color={theme['c-font']}>{t(id)}</Text>
       </TouchableOpacity>
 }
 

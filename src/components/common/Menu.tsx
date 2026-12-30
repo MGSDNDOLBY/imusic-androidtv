@@ -154,6 +154,7 @@ const Menu = ({
                       key={menu.action}
                       style={{ ...styles.menuItem, width: menuItemStyle.width, height: menuItemStyle.height }}
                       underlayColor={theme['c-primary-background-active']}
+                      focusable={true}
                       onPress={() => { menuPress(menu) }}
                     >
                       <Text style={{ textAlign: center ? 'center' : 'left' }} size={fontSize} numberOfLines={1}>{menu.label}</Text>

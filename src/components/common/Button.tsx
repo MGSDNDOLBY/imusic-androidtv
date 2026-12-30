@@ -37,6 +37,7 @@ export default forwardRef<BtnType, BtnProps>(({ ripple: propsRipple = {}, disabl
       disabled={disabled}
       style={StyleSheet.compose({ opacity: disabled ? 0.3 : 1 }, style)}
       {...props}
+      focusable={props.focusable ?? !disabled}
       ref={btnRef}
     >
       {children}
